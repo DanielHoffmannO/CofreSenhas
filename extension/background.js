@@ -95,3 +95,31 @@ async function tratar(msg, sender) {
 }
 
 browser.runtime.onMessage.addListener((msg, sender) => tratar(msg, sender).catch(() => null));
+
+// Autenticação do proxy (Squid :3128): a senha do proxy fica guardada no
+// próprio cofre, num item cuja URL é o host do proxy (ex.: proxy.hoffserv.lan).
+// Nada fica no código nem no storage da extensão. Só responde a desafios de
+// proxy (isProxy) e uma vez por requisição, para não entrar em loop com senha errada.
+const jaTentadas = new Set();
+
+browser.webRequest.onAuthRequired.addListener(
+  async (detalhes) => {
+    if (!detalhes.isProxy || !token) return {}; // sem login no cofre: deixa o navegador perguntar
+    if (jaTentadas.has(detalhes.requestId)) return { cancel: false };
+    jaTentadas.add(detalhes.requestId);
+    try {
+      const host = detalhes.challenger.host;
+      const res = await api(`/senhas?host=${encodeURIComponent(host)}`);
+      if (!res.ok) return {};
+      const item = (await res.json()).find((s) => urlCombinaComDominio(s.url, host));
+      return item ? { authCredentials: { username: item.login, password: item.senha } } : {};
+    } catch {
+      return {};
+    }
+  },
+  { urls: ["<all_urls>"] },
+  ["blocking"]
+);
+
+browser.webRequest.onCompleted.addListener((d) => jaTentadas.delete(d.requestId), { urls: ["<all_urls>"] });
+browser.webRequest.onErrorOccurred.addListener((d) => jaTentadas.delete(d.requestId), { urls: ["<all_urls>"] });

@@ -1,26 +1,40 @@
 {
   "manifest_version": 2,
   "name": "CofreSenhas",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Auto-fill de senhas do CofreSenhas",
-  "browser_specific_settings": { "gecko": { "id": "cofresenhas@hoffserv.lan" } },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "cofresenhas@hoffserv.lan"
+    }
+  },
   "permissions": [
     "activeTab",
     "storage",
     "tabs",
-    "https://cofre.hoffserv.lan/*"
+    "https://cofre.hoffserv.lan/*",
+    "webRequest",
+    "webRequestBlocking",
+    "<all_urls>"
   ],
   "browser_action": {
     "default_popup": "popup/popup.html",
     "default_icon": "icons/icon.svg"
   },
   "background": {
-    "scripts": ["config.js", "background.js"]
+    "scripts": [
+      "config.js",
+      "background.js"
+    ]
   },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
   ],
