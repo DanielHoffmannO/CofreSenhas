@@ -29,12 +29,14 @@ export default function Login() {
 
   return (
     <PageTransition>
-    <div className="min-h-screen flex items-center justify-center bg-gray-900">
+    <div className="min-h-screen flex items-center justify-center bg-gray-900 px-4">
       <form onSubmit={handleSubmit} className="bg-gray-800 p-8 rounded-xl shadow-lg w-full max-w-sm">
         <h1 className="text-2xl font-bold text-center mb-6">🔐 Cofre de Senhas</h1>
         <input
           type="email"
           placeholder="Email"
+          aria-label="Email"
+          autoComplete="username"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="w-full p-3 mb-4 bg-gray-700 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
@@ -43,6 +45,8 @@ export default function Login() {
         <input
           type="password"
           placeholder="Senha"
+          aria-label="Senha"
+          autoComplete="current-password"
           value={senha}
           onChange={(e) => setSenha(e.target.value)}
           className="w-full p-3 mb-4 bg-gray-700 rounded-lg outline-none focus:ring-2 focus:ring-blue-500"
@@ -52,6 +56,8 @@ export default function Login() {
           <input
             type="text"
             placeholder="Código 2FA (6 dígitos)"
+          aria-label="Código 2FA (6 dígitos)"
+          autoComplete="one-time-code"
             value={totpCode}
             onChange={(e) => setTotpCode(e.target.value)}
             className="w-full p-3 mb-4 bg-gray-700 rounded-lg outline-none focus:ring-2 focus:ring-purple-500 text-center text-xl tracking-widest"
