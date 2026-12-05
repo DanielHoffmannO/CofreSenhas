@@ -30,7 +30,10 @@ async fn main() {
 
     let pool = cofresenhas_rs::server::db::init_pool(&database_path)
         .expect("falha ao inicializar o banco");
-    let state = AppState::new(pool, jwt_secret, encryption_secret);
+    let mut state = AppState::new(pool, jwt_secret, encryption_secret);
+    // Aberto por padrão (primeira conta); só "false" fecha.
+    state.registro_aberto = !std::env::var("REGISTRO_ABERTO")
+        .is_ok_and(|v| v.trim().eq_ignore_ascii_case("false"));
     let app = build_router(state);
 
     let addr = format!("0.0.0.0:{port}");

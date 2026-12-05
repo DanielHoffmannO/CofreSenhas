@@ -15,8 +15,9 @@ export default function Register() {
     try {
       await register(nome, email, senha)
       navigate('/')
-    } catch {
-      toast.error('Erro ao criar conta')
+    } catch (err) {
+      const msg = (err as { response?: { data?: { message?: string } } }).response?.data?.message
+      toast.error(msg ?? 'Erro ao criar conta')
     }
   }
 

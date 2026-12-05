@@ -13,6 +13,10 @@ use serde_json::{json, Value};
 use tower::ServiceExt;
 
 fn test_app() -> Router {
+    build_router(test_state())
+}
+
+fn test_state() -> AppState {
     let db_path = tempfile::NamedTempFile::new().unwrap().into_temp_path();
     let db_path_str = db_path.to_str().unwrap().to_string();
     // `into_temp_path` já desvincula o arquivo do guard de limpeza -- o
@@ -21,12 +25,11 @@ fn test_app() -> Router {
     std::mem::forget(db_path);
 
     let pool = db::init_pool(&db_path_str).expect("falha ao inicializar o banco de teste");
-    let state = AppState::new(
+    AppState::new(
         pool,
         "teste-secret".to_string(),
         "teste-encryption-secret".to_string(),
-    );
-    build_router(state)
+    )
 }
 
 async fn send(
@@ -526,4 +529,20 @@ async fn limite_por_ip_vale_para_e_mails_diferentes() {
     // Outro IP não é afetado.
     let (status, _) = login(&app, "outro@teste.com", "x", None).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn cadastro_fechado_recusa_conta_nova() {
+    let mut state = test_state();
+    state.registro_aberto = false;
+    let app = build_router(state);
+    let (status, _) = send(
+        &app,
+        "POST",
+        "/api/auth/register",
+        None,
+        Some(json!({ "nome": "x", "email": "x@teste.com", "senha": "senha-longa-123" })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
 }

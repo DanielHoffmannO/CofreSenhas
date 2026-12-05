@@ -12,6 +12,8 @@ services:
       ENCRYPTION_SECRET: ${ENCRYPTION_SECRET:?defina ENCRYPTION_SECRET no .env}
       PORT: 5000
       CORS_ORIGINS: ${CORS_ORIGINS:-https://cofre.hoffserv.lan}
+      # false fecha o cadastro de contas novas.
+      REGISTRO_ABERTO: ${REGISTRO_ABERTO:-true}
     volumes:
       - api-data:/data
     # Sem root: uid 10001 dono do volume api-data (chown feito em 14/11/2026), sem capabilities e sem ganhar privilégios.
@@ -36,7 +38,11 @@ services:
     build: ./frontend
     restart: unless-stopped
     ports:
-      - "${FRONT_PORT:-8080}:80"
+      # FRONT_BIND=172.17.0.1 deixa a porta só para o proxy (ver docs/forcar-https.md).
+      - "${FRONT_BIND:-0.0.0.0}:${FRONT_PORT:-8080}:80"
+    environment:
+      # 1 manda o acesso por http (via proxy) para https. Só com a CA em todos os aparelhos.
+      FORCAR_HTTPS: ${FORCAR_HTTPS:-0}
     depends_on:
       - api
     mem_limit: 128m

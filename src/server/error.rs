@@ -19,6 +19,9 @@ pub enum AppError {
     NotFound,
 
     #[error("{0}")]
+    Forbidden(String),
+
+    #[error("{0}")]
     Conflict(String),
 
     #[error("muitas tentativas")]
@@ -36,6 +39,7 @@ impl IntoResponse for AppError {
             AppError::BadRequest(msg) => (StatusCode::BAD_REQUEST, msg.clone()),
             AppError::Unauthorized => (StatusCode::UNAUTHORIZED, self.to_string()),
             AppError::NotFound => (StatusCode::NOT_FOUND, self.to_string()),
+            AppError::Forbidden(msg) => (StatusCode::FORBIDDEN, msg.clone()),
             AppError::Conflict(msg) => (StatusCode::CONFLICT, msg.clone()),
             AppError::TooManyRequests(seg) => (
                 StatusCode::TOO_MANY_REQUESTS,

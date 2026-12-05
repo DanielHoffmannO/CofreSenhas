@@ -17,6 +17,9 @@ pub async fn register(
     State(state): State<AppState>,
     Json(req): Json<RegisterRequest>,
 ) -> Result<Json<AuthResponse>> {
+    if !state.registro_aberto {
+        return Err(AppError::Forbidden("Cadastro de contas fechado.".into()));
+    }
     let conn = state.pool.get()?;
 
     let existente: Option<i64> = conn

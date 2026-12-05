@@ -17,6 +17,8 @@ pub struct AppState {
     pub encryption_secret: String,
     /// Controle de tentativas de login (força bruta).
     pub limiter: Arc<Limiter>,
+    /// `false` fecha o cadastro de contas novas (`REGISTRO_ABERTO=false`).
+    pub registro_aberto: bool,
 }
 
 impl AppState {
@@ -26,6 +28,7 @@ impl AppState {
             jwt_secret,
             encryption_secret,
             limiter: Arc::new(Limiter::default()),
+            registro_aberto: true,
         }
     }
 }
